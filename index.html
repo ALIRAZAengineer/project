@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>TimberTails | Handcrafted Wooden Decor</title>
+  <!-- TailwindCSS + Google Fonts + Font Awesome -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700&family=Pacifico&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <style>
+    /* custom overrides & animations */
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #f5f5f0;
+      scroll-behavior: smooth;
+    }
+    .logo-font {
+      font-family: 'Pacifico', cursive;
+    }
+    /* hide scrollbar for marquee but keep functionality */
+    .marquee-track {
+      display: flex;
+      animation: marqueeScroll 20s linear infinite;
+      width: max-content;
+    }
+    @keyframes marqueeScroll {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-50%); }
+    }
+    /* product hover zoom & lift */
+    .product-card {
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+    .product-card:hover {
+      transform: translateY(-8px);
+      box-shadow: 0 25px 30px -12px rgba(0,0,0,0.2);
+    }
+    .product-img {
+      transition: transform 0.4s cubic-bezier(0.2, 0.9, 0.4, 1.1);
+    }
+    .product-card:hover .product-img {
+      transform: scale(1.08);
+    }
+    /* parallax effect gallery section */
+    .parallax-gallery {
+      background-attachment: fixed;
+      background-position: center;
+      background-size: cover;
+      background-image: linear-gradient(rgba(0,0,0,0.4), rgba(0,0,0,0.4)), url('Premium Quality & Craftsmanship.jpg');
+    }
+    @media (max-width: 768px) {
+      .parallax-gallery {
+        background-attachment: scroll;
+      }
+    }
+    /* fade-up reveal */
+    .fade-up {
+      opacity: 0;
+      transform: translateY(30px);
+      transition: opacity 0.7s ease, transform 0.7s ease;
+    }
+    .fade-up.revealed {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    /* sidebar overlay */
+    .cart-sidebar {
+      transition: transform 0.3s ease-in-out;
+      transform: translateX(100%);
+    }
+    .cart-sidebar.open {
+      transform: translateX(0);
+    }
+    /* modal */
+    .modal-overlay {
+      background-color: rgba(0,0,0,0.7);
+      backdrop-filter: blur(3px);
+      transition: opacity 0.2s ease;
+    }
+    /* custom btn styles */
+    .btn-outline-wood {
+      color: #8B4513;
+      border: 2px solid #8B4513;
+      background: transparent;
+      transition: background 0.2s;
+    }
+    .btn-outline-wood:hover {
+      background-color: rgba(139, 69, 19, 0.08);
+    }
+    .btn-solid-wood {
+      background-color: #8B4513;
+      color: white;
+      border: none;
+      transition: background 0.2s;
+    }
+    .btn-solid-wood:hover {
+      background-color: #6b3410;
+    }
+    .filter-pill {
+      border: 1px solid #8B4513;
+      color: #8B4513;
+      transition: all 0.2s;
+    }
+    .filter-pill.active, .filter-pill:hover {
+      background-color: #8B4513;
+      color: white;
+    }
+    .toast-msg {
+      position: fixed;
+      bottom: 30px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #2d2a24;
+      color: white;
+      padding: 10px 24px;
+      border-radius: 40px;
+      font-size: 14px;
+      z-index: 1000;
+      opacity: 0;
+      transition: opacity 0.2s;
+      pointer-events: none;
+    }
+  </style>
+</head>
+<body class="antialiased">
+
+  <!-- Toast container -->
+  <div id="toastMsg" class="toast-msg">✨ Added to cart</div>
+
+  <!-- STICKY HEADER -->
+  <header class="sticky top-0 z-50 bg-white/95 backdrop-blur-md shadow-sm py-3 px-4 md:px-8 flex justify-between items-center">
+    <div class="flex items-center gap-2">
+      <img src="logo.png" alt="TimberTails Logo" class="h-10 w-auto">
+      <span class="logo-font text-2xl text-[#8B4513]">TimberTails</span>
+    </div>
+    <nav class="hidden md:flex space-x-6 text-gray-700 font-medium">
+      <a href="#hero" class="hover:text-[#8B4513]">Home</a>
+      <a href="#products" class="hover:text-[#8B4513]">Shop</a>
+      <a href="#story" class="hover:text-[#8B4513]">Story</a>
+      <a href="#gallery" class="hover:text-[#8B4513]">Gallery</a>
+      <a href="#faq" class="hover:text-[#8B4513]">FAQ</a>
+    </nav>
+    <div class="relative cursor-pointer" id="cartIcon">
+      <i class="fas fa-shopping-cart text-2xl text-[#8B4513]"></i>
+      <span id="cartBadge" class="absolute -top-2 -right-3 bg-red-600 text-white text-xs rounded-full h-5 w-5 flex items-center justify-center font-bold">0</span>
+    </div>
+  </header>
+
+  <!-- HERO full screen -->
+  <section id="hero" class="relative h-screen flex items-center justify-center text-center bg-cover bg-center" style="background-image: linear-gradient(to bottom, rgba(0,0,0,0.5), rgba(0,0,0,0.65)), url('hero.jpg');">
+    <div class="px-6 max-w-3xl text-white">
+      <h1 class="text-5xl md:text-7xl logo-font mb-4">TimberTails</h1>
+      <p class="text-xl md:text-2xl font-light mb-4">Handcrafted Wooden Decor for Your Home</p>
+      <p class="text-base md:text-lg opacity-90 mb-8">Every piece tells a story of traditional craftsmanship and natural beauty. Our artisans carefully select premium wood to create unique, sustainable decor that brings warmth and character to your living spaces.</p>
+      <a href="#products" class="inline-block bg-[#8B4513] text-white px-8 py-3 rounded-full font-semibold hover:bg-[#6b3410] transition shadow-lg">Explore Collection</a>
+    </div>
+  </section>
+
+  <!-- ANIMATED MARQUEE TRUST BAR -->
+  <div class="bg-[#D2B48C] py-3 overflow-hidden whitespace-nowrap text-sm font-semibold text-[#3b2a1f]">
+    <div class="marquee-track inline-flex gap-12">
+      <span>🚚 Free Delivery</span><span>💵 Cash on Delivery</span><span>🌲 Sustainable Wood</span><span>⭐ 5-Star Rating</span>
+      <span>🚚 Free Delivery</span><span>💵 Cash on Delivery</span><span>🌲 Sustainable Wood</span><span>⭐ 5-Star Rating</span>
+    </div>
+  </div>
+
+  <!-- CATEGORY FILTER + FEATURED PRODUCTS (3 columns) -->
+  <section id="products" class="py-16 px-4 md:px-8 max-w-7xl mx-auto">
+    <h2 class="text-3xl md:text-4xl font-bold text-center text-[#8B4513] mb-6">Our Collection</h2>
+    <div class="flex flex-wrap justify-center gap-3 mb-12">
+      <button data-cat="all" class="filter-pill active px-5 py-2 rounded-full font-medium transition">All</button>
+      <button data-cat="Home Decor" class="filter-pill px-5 py-2 rounded-full">Home Decor</button>
+      <button data-cat="Lighting" class="filter-pill px-5 py-2 rounded-full">Lighting</button>
+      <button data-cat="Storage" class="filter-pill px-5 py-2 rounded-full">Storage</button>
+    </div>
+    <div id="productGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8"></div>
+  </section>
+
+  <!-- LIMITED TIME OFFER + COUNTDOWN -->
+  <section class="bg-[#8B4513] text-white py-14 text-center fade-up">
+    <div class="max-w-3xl mx-auto px-4">
+      <h3 class="text-3xl font-bold mb-2">Limited Time Offer</h3>
+      <p class="text-lg mb-4">Get 15% off on orders above PKR 5000! Use code: WELCOME15</p>
+      <div id="countdownTimer" class="flex justify-center gap-6 text-3xl font-mono font-bold mb-6">
+        <span class="bg-white/20 px-4 py-2 rounded-lg">03d</span>
+        <span class="bg-white/20 px-4 py-2 rounded-lg">00h</span>
+        <span class="bg-white/20 px-4 py-2 rounded-lg">00m</span>
+        <span class="bg-white/20 px-4 py-2 rounded-lg">00s</span>
+      </div>
+      <a href="#products" class="inline-block bg-white text-[#8B4513] font-semibold px-8 py-3 rounded-full hover:bg-gray-100">Shop Now</a>
+    </div>
+  </section>
+
+  <!-- ARTISAN STORY SECTION -->
+  <section id="story" class="py-16 px-4 md:px-8 max-w-7xl mx-auto grid md:grid-cols-2 gap-12 items-center fade-up">
+    <div>
+      <h2 class="text-3xl font-bold text-[#8B4513] mb-5">Artisan Story</h2>
+      <p class="text-gray-700 mb-5 leading-relaxed">Behind every TimberTails piece is an artisan who transforms raw timber into heirloom art. Using only hand-selected oak, walnut, and teak, our workshops combine ancestral joinery techniques with modern sustainable practices.</p>
+      <ul class="space-y-2">
+        <li><i class="fas fa-check-circle text-[#8B4513] mr-2"></i> 100% Handmade</li>
+        <li><i class="fas fa-check-circle text-[#8B4513] mr-2"></i> Traditional Techniques</li>
+        <li><i class="fas fa-check-circle text-[#8B4513] mr-2"></i> Eco-Friendly Materials</li>
+      </ul>
+    </div>
+    <div><img src="Premium Quality & Craftsmanship.jpg" alt="Artisan crafting" class="rounded-xl shadow-2xl w-full object-cover"></div>
+  </section>
+
+  <!-- WHY CHOOSE US (3 cards) -->
+  <section class="bg-[#e8e3d8] py-16 px-4 fade-up">
+    <div class="max-w-7xl mx-auto">
+      <h2 class="text-3xl font-bold text-center text-[#8B4513] mb-12">Why Choose TimberTails</h2>
+      <div class="grid md:grid-cols-3 gap-8">
+        <div class="bg-white p-6 rounded-xl shadow text-center"><i class="fas fa-tree text-4xl text-[#8B4513] mb-3"></i><h3 class="text-2xl font-bold">2,000+</h3><p>trees preserved through sustainable forestry</p></div>
+        <div class="bg-white p-6 rounded-xl shadow text-center"><i class="fas fa-medal text-4xl text-[#8B4513] mb-3"></i><h3 class="text-2xl font-bold">5-Year</h3><p>warranty on all handcrafted items</p></div>
+        <div class="bg-white p-6 rounded-xl shadow text-center"><i class="fas fa-hands text-4xl text-[#8B4513] mb-3"></i><h3 class="text-2xl font-bold">45+</h3><p>master craftsmen & artisans</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PREMIUM QUALITY SECTION -->
+  <section class="py-16 px-4 md:px-8 max-w-7xl mx-auto grid md:grid-cols-2 gap-12 items-center fade-up">
+    <div><img src="Premium Quality & Craftsmanship.jpg" alt="Premium Quality" class="rounded-xl shadow-lg"></div>
+    <div><h2 class="text-3xl font-bold text-[#8B4513] mb-4">Premium Quality & Craftsmanship</h2><p class="text-gray-700">Each piece is meticulously handcrafted by skilled artisans using traditional techniques passed down through generations. We source only the finest sustainable wood materials to ensure durability and natural beauty.</p></div>
+  </section>
+
+  <!-- GALLERY SHOWCASE with parallax background -->
+  <section id="gallery" class="parallax-gallery py-16 px-4 text-white">
+    <div class="max-w-7xl mx-auto text-center"><h2 class="text-3xl font-bold mb-10">Visual Showcase</h2>
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+        <div class="overflow-hidden rounded-xl shadow-xl"><img src="gallery 1.jpg" class="hover:scale-110 transition duration-500 w-full h-64 object-cover"></div>
+        <div class="overflow-hidden rounded-xl shadow-xl"><img src="gallery 2.jpg" class="hover:scale-110 transition duration-500 w-full h-64 object-cover"></div>
+        <div class="overflow-hidden rounded-xl shadow-xl"><img src="gallery 3.jpg" class="hover:scale-110 transition duration-500 w-full h-64 object-cover"></div>
+        <div class="overflow-hidden rounded-xl shadow-xl"><img src="gallery 4.jpg" class="hover:scale-110 transition duration-500 w-full h-64 object-cover"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- BESPOKE DESIGN STUDIO -->
+  <section class="py-16 px-4 bg-[#f5f5f0] max-w-7xl mx-auto fade-up">
+    <div class="grid md:grid-cols-2 gap-10 items-center"><div><h2 class="text-3xl font-bold text-[#8B4513]">Bespoke Design Studio</h2><p class="my-4">From custom dimensions to unique engravings, our design team collaborates with you to create one-of-a-kind wooden furniture, wall art or shelves that fit your space perfectly.</p><div class="flex gap-6 mt-4"><div><i class="fas fa-chalkboard-user text-2xl text-[#8B4513]"></i><p>Free Consultation</p></div><div><i class="fas fa-cube text-2xl text-[#8B4513]"></i><p>3D Mockups</p></div><div><i class="fas fa-tools text-2xl text-[#8B4513]"></i><p>Installation Support</p></div></div></div><div><img src="Premium Quality & Craftsmanship.jpg" class="rounded-xl shadow"></div>
+    </div>
+  </section>
+
+  <!-- CUSTOMER REVIEWS -->
+  <section class="py-16 px-4 bg-[#e8e3d8] fade-up"><div class="max-w-7xl mx-auto"><h2 class="text-3xl font-bold text-center text-[#8B4513] mb-10">What Our Customers Say</h2><div class="grid md:grid-cols-3 gap-8"><div class="bg-white p-6 rounded-xl shadow"><i class="fas fa-star text-yellow-500"></i><i class="fas fa-star text-yellow-500"></i><i class="fas fa-star text-yellow-500"></i><i class="fas fa-star text-yellow-500"></i><i class="fas fa-star text-yellow-500"></i><p class="mt-3 italic">"Beautiful floating shelf! Transforms my living room."</p><p class="font-semibold mt-2">— Ayesha K., Karachi</p></div><div class="bg-white p-6 rounded-xl shadow"><div class="text-yellow-500">★★★★★</div><p class="mt-3 italic">"The lamp craftsmanship is superb. Warm glow!"</p><p class="font-semibold mt-2">— Bilal M., Lahore</p></div><div class="bg-white p-6 rounded-xl shadow"><div class="text-yellow-500">★★★★★</div><p class="mt-3 italic">"Eco-friendly and sturdy. Highly recommend."</p><p class="font-semibold mt-2">— Zara T., Islamabad</p></div></div></div></section>
+
+  <!-- INSTAGRAM SOCIAL PROOF -->
+  <section class="py-16 px-4 text-center fade-up"><div class="max-w-6xl mx-auto"><i class="fab fa-instagram text-4xl text-[#8B4513] mb-3"></i><h3 class="text-2xl font-bold">Join our community @TimberTails</h3><div class="grid grid-cols-2 md:grid-cols-4 gap-3 mt-6"><div class="bg-gray-300 h-28 rounded-xl flex items-center justify-center text-gray-500"><i class="fab fa-instagram text-3xl"></i></div><div class="bg-gray-300 h-28 rounded-xl flex items-center justify-center"><i class="fab fa-instagram text-3xl"></i></div><div class="bg-gray-300 h-28 rounded-xl flex items-center justify-center"><i class="fab fa-instagram text-3xl"></i></div><div class="bg-gray-300 h-28 rounded-xl flex items-center justify-center"><i class="fab fa-instagram text-3xl"></i></div></div><a href="#" class="inline-block mt-6 btn-outline-wood px-6 py-2 rounded-full">Follow Us →</a></div></section>
+
+  <!-- FAQ Accordion -->
+  <section id="faq" class="py-16 px-4 max-w-4xl mx-auto fade-up"><h2 class="text-3xl font-bold text-center text-[#8B4513] mb-8">Frequently Asked Questions</h2><div id="faqContainer" class="space-y-4"></div></section>
+
+  <!-- FINAL CTA SECTION -->
+  <section class="bg-[#2e241f] text-white py-16 text-center"><div class="max-w-3xl mx-auto px-4"><h2 class="text-3xl font-bold mb-4">Ready to bring warmth to your home?</h2><div class="flex flex-wrap justify-center gap-4"><a href="#products" class="bg-[#8B4513] px-6 py-3 rounded-full font-semibold hover:bg-[#b05c24]">Shop Now</a><a href="#" id="whatsappOrderBtn" class="border border-white px-6 py-3 rounded-full font-semibold hover:bg-white hover:text-[#2e241f] transition">WhatsApp Order</a></div></div></section>
+
+  <!-- FOOTER -->
+  <footer class="bg-[#1f1c17] text-gray-300 py-10 px-4"><div class="max-w-7xl mx-auto grid md:grid-cols-4 gap-8"><div><img src="logo.png" class="h-10 mb-3"><p class="text-sm">Handcrafted wooden decor that brings natural beauty and warmth to your home. Each piece is uniquely made with love and traditional craftsmanship.</p></div><div><h4 class="font-bold text-white mb-3">Quick Links</h4><ul class="space-y-1"><li><a href="#products" class="hover:text-[#D2B48C]">Shop</a></li><li><a href="#story" class="hover:text-[#D2B48C]">About</a></li><li><a href="#faq" class="hover:text-[#D2B48C]">FAQ</a></li></ul></div><div><h4 class="font-bold text-white mb-3">Contact</h4><p><i class="fas fa-map-marker-alt mr-2"></i> Lahore, Pakistan</p><p><i class="fab fa-whatsapp mr-2"></i> +92 324 4246631</p><p><i class="fas fa-phone-alt mr-2"></i> +92 42 111 222 333</p></div><div><h4 class="font-bold text-white mb-3">Follow</h4><div class="flex gap-4 text-2xl"><i class="fab fa-facebook hover:text-[#D2B48C] cursor-pointer"></i><i class="fab fa-instagram hover:text-[#D2B48C] cursor-pointer"></i><i class="fab fa-whatsapp hover:text-[#D2B48C] cursor-pointer"></i></div></div></div></footer>
+
+  <!-- CART SIDEBAR -->
+  <div id="cartSidebar" class="cart-sidebar fixed top-0 right-0 h-full w-full max-w-md bg-white shadow-2xl z-50 flex flex-col transform transition-transform duration-300"><div class="p-5 border-b flex justify-between items-center"><h2 class="text-2xl font-bold text-[#8B4513]">Your Cart</h2><i id="closeCart" class="fas fa-times text-2xl cursor-pointer"></i></div><div id="cartItemsList" class="flex-1 overflow-y-auto p-4 space-y-4"></div><div class="border-t p-4"><div class="flex justify-between text-xl font-bold mb-4"><span>Total:</span><span id="cartTotal">PKR 0</span></div><button id="checkoutBtnSidebar" class="btn-solid-wood w-full py-3 rounded-lg font-bold">Proceed to Checkout</button></div></div>
+  <div id="overlay" class="fixed inset-0 bg-black/50 z-40 hidden"></div>
+
+  <!-- PRODUCT MODAL -->
+  <div id="productModal" class="fixed inset-0 z-50 flex items-center justify-center hidden"><div class="modal-overlay absolute inset-0"></div><div class="bg-white rounded-xl max-w-3xl w-full mx-4 relative z-10 p-6 max-h-[90vh] overflow-auto"><div class="flex justify-end"><i class="fas fa-times cursor-pointer text-2xl" id="closeModalBtn"></i></div><div id="modalContent"></div></div></div>
+  <!-- ORDER MODAL -->
+  <div id="orderModal" class="fixed inset-0 z-50 flex items-center justify-center hidden"><div class="modal-overlay absolute inset-0"></div><div class="bg-white rounded-xl max-w-lg w-full mx-4 p-6 relative z-10"><h3 class="text-2xl font-bold mb-4">Checkout Details</h3><form id="orderForm"><input type="text" placeholder="First Name" id="firstName" required class="w-full border p-2 mb-3 rounded"><input type="text" placeholder="Last Name" id="lastName" required class="w-full border p-2 mb-3 rounded"><input type="text" placeholder="Address" id="address" required class="w-full border p-2 mb-3 rounded"><input type="tel" placeholder="WhatsApp Number" id="whatsappNum" required class="w-full border p-2 mb-3 rounded"><textarea placeholder="Notes (optional)" id="notes" class="w-full border p-2 mb-3 rounded"></textarea><button type="submit" class="btn-solid-wood w-full py-2 rounded">Place Order (WhatsApp)</button><button type="button" id="closeOrderModal" class="mt-2 text-gray-500 underline w-full">Cancel</button></form></div></div>
+
+  <script>
+    // PRODUCT DATA
+    const products = [
+      { id:1, name:"Rustic Floating Shelf", price:3500, desc:"Handcrafted from solid oak, holds up to 30kg. Unique grain pattern.", category:"Home Decor", img:"product 1.jpg" },
+      { id:2, name:"Wooden Table Lamp", price:4200, desc:"Warm ambient lighting with hand-turned walnut base.", category:"Lighting", img:"product 2.jpg" },
+      { id:3, name:"Carved Wall Art Panel", price:5800, desc:"Intricate mandala carving, natural beeswax finish.", category:"Home Decor", img:"product 3.jpg" },
+      { id:4, name:"Wooden Storage Box", price:2800, desc:"Perfect for keepsakes, dovetail joinery.", category:"Storage", img:"product 4.jpg" },
+      { id:5, name:"Wooden Bookends Set", price:3200, desc:"Set of two, heavy solid wood, non-slip base.", category:"Home Decor", img:"product 5.jpg" },
+      { id:6, name:"Wooden Picture Frame", price:1800, desc:"A4 size, handmade miters, includes glass.", category:"Home Decor", img:"product 6.jpg" },
+      { id:7, name:"Wooden Desk Organizer", price:4500, desc:"5 compartments, phone slot, cable hole.", category:"Storage", img:"product 7.jpg" },
+      { id:8, name:"Wooden Candle Holder", price:2200, desc:"Floating effect, fits standard candles.", category:"Home Decor", img:"product 8.jpg" },
+      { id:9, name:"Wooden Wall Mirror", price:6500, desc:"Round mirror, solid ash frame, wall mount included.", category:"Home Decor", img:"product 9.jpg" },
+      { id:10, name:"Wooden Plant Stand", price:3800, desc:"Mid-century style, supports up to 15kg.", category:"Home Decor", img:"product 10.jpg" }
+    ];
+    let cart = JSON.parse(localStorage.getItem('timbertails_cart')) || [];
+    let currentProduct = null;
+    function saveCart() { localStorage.setItem('timbertails_cart', JSON.stringify(cart)); updateCartUI(); }
+    function updateCartUI() { let count = cart.reduce((s,i)=>s+i.qty,0); document.getElementById('cartBadge').innerText=count; renderCartSidebar(); }
+    function renderCartSidebar() { let container = document.getElementById('cartItemsList'); if(!container)return; if(cart.length===0){ container.innerHTML='<div class="text-center text-gray-500">Cart is empty</div>'; document.getElementById('cartTotal').innerText='PKR 0'; return; } let total=0; let html=''; cart.forEach((item,i)=>{ let subtotal=item.price*item.qty; total+=subtotal; html+=`<div class="flex justify-between items-center border-b pb-2"><div><p class="font-semibold">${item.name}</p><div class="flex items-center gap-2 mt-1"><button data-id="${item.id}" data-delta="-1" class="qtyBtn px-2 border rounded">-</button><span>${item.qty}</span><button data-id="${item.id}" data-delta="1" class="qtyBtn px-2 border rounded">+</button><button data-id="${item.id}" class="removeBtn text-red-500 ml-2"><i class="fas fa-trash-alt"></i></button></div></div><span>PKR ${subtotal}</span></div>`; }); container.innerHTML=html; document.getElementById('cartTotal').innerText=`PKR ${total}`; document.querySelectorAll('.qtyBtn').forEach(btn=>{ btn.addEventListener('click',(e)=>{ let id=parseInt(btn.dataset.id); let delta=parseInt(btn.dataset.delta); let idx=cart.findIndex(c=>c.id===id); if(idx!==-1){ let newQty=cart[idx].qty+delta; if(newQty<=0) cart.splice(idx,1); else cart[idx].qty=newQty; saveCart(); } }); }); document.querySelectorAll('.removeBtn').forEach(btn=>{ btn.addEventListener('click',()=>{ let id=parseInt(btn.dataset.id); cart=cart.filter(c=>c.id!==id); saveCart(); }); }); }
+    function addToCart(product, qty){ let existing=cart.find(i=>i.id===product.id); if(existing) existing.qty+=qty; else cart.push({...product,qty}); saveCart(); showToast('Added to cart'); }
+    function showToast(msg){ let toast=document.getElementById('toastMsg'); toast.innerText=msg; toast.style.opacity='1'; setTimeout(()=>toast.style.opacity='0',1800); }
+    // product grid render
+    function renderProducts(filter="all"){ let grid=document.getElementById('productGrid'); let filtered=filter==="all"?products:products.filter(p=>p.category===filter); grid.innerHTML=filtered.map(p=>`<div class="product-card bg-white rounded-xl shadow-md overflow-hidden cursor-pointer"><div class="overflow-hidden h-64"><img src="${p.img}" class="product-img w-full h-full object-cover"></div><div class="p-4"><h3 class="font-bold text-xl">${p.name}</h3><p class="text-[#8B4513] font-bold mt-1">PKR ${p.price}</p><div class="flex gap-3 mt-4"><button data-id="${p.id}" class="addCartBtn btn-outline-wood px-3 py-1 rounded-full text-sm font-semibold">Add to Cart</button><button data-id="${p.id}" class="buyNowBtn btn-outline-wood px-3 py-1 rounded-full text-sm">Buy Now</button></div></div></div>`).join('');
+      document.querySelectorAll('.addCartBtn').forEach(btn=>btn.addEventListener('click',(e)=>{ e.stopPropagation(); let pid=parseInt(btn.dataset.id); let prod=products.find(p=>p.id===pid); addToCart(prod,1); }));
+      document.querySelectorAll('.buyNowBtn').forEach(btn=>btn.addEventListener('click',(e)=>{ e.stopPropagation(); let pid=parseInt(btn.dataset.id); let prod=products.find(p=>p.id===pid); addToCart(prod,1); document.getElementById('cartSidebar').classList.add('open'); document.getElementById('overlay').classList.remove('hidden'); }));
+      document.querySelectorAll('.product-card').forEach((card,idx)=>{ card.addEventListener('click',()=>{ let pid=parseInt(card.querySelector('.addCartBtn')?.dataset.id); openProductModal(pid); }); });
+    }
+    function openProductModal(productId){ let prod=products.find(p=>p.id===productId); if(!prod) return; let modal=document.getElementById('productModal'); let container=document.getElementById('modalContent'); let qty=1; function renderModal(){ container.innerHTML=`<div><img src="${prod.img}" class="w-full h-80 object-cover rounded mb-4"><div class="flex gap-2 mb-4"><img src="${prod.img}" class="w-16 h-16 object-cover rounded border cursor-pointer"><img src="${prod.img}" class="w-16 h-16 object-cover rounded border"><img src="${prod.img}" class="w-16 h-16 object-cover rounded border"><img src="${prod.img}" class="w-16 h-16 object-cover rounded border"><img src="${prod.img}" class="w-16 h-16 object-cover rounded border"></div><h2 class="text-2xl font-bold">${prod.name}</h2><p class="text-[#8B4513] text-xl font-bold my-2">PKR ${prod.price}</p><p>${prod.desc}</p><div class="flex items-center gap-4 mt-4"><span>Quantity:</span><button id="modalMinus" class="border px-3 py-1 rounded">-</button><span id="modalQty">${qty}</span><button id="modalPlus" class="border px-3 py-1 rounded">+</button></div><div class="flex gap-4 mt-6"><button id="modalAddCart" class="btn-outline-wood px-5 py-2 rounded-full">Add to Cart</button><button id="modalBuyNow" class="btn-outline-wood px-5 py-2 rounded-full">Buy Now</button></div></div>`; document.getElementById('modalAddCart').onclick=()=>{ addToCart(prod,qty); modal.classList.add('hidden'); document.getElementById('overlay').classList.add('hidden'); }; document.getElementById('modalBuyNow').onclick=()=>{ addToCart(prod,qty); modal.classList.add('hidden'); document.getElementById('overlay').classList.add('hidden'); document.getElementById('cartSidebar').classList.add('open'); document.getElementById('overlay').classList.remove('hidden'); }; document.getElementById('modalMinus').onclick=()=>{ if(qty>1) qty--; document.getElementById('modalQty').innerText=qty; }; document.getElementById('modalPlus').onclick=()=>{ qty++; document.getElementById('modalQty').innerText=qty; }; } renderModal(); modal.classList.remove('hidden'); document.getElementById('overlay').classList.remove('hidden'); }
+    // FAQ
+    const faqData=[{q:"What type of wood do you use?",a:"We use premium oak, walnut, teak and mango wood from sustainable sources."},{q:"Do you offer cash on delivery?",a:"Yes, COD is available across Pakistan."},{q:"Can I customize dimensions?",a:"Absolutely! Our Bespoke Studio handles custom orders."},{q:"How long does shipping take?",a:"Typically 3-5 business days."},{q:"Is the wood eco-friendly?",a:"Yes, we only use ethically harvested timber."},{q:"Warranty on products?",a:"5-year warranty against manufacturing defects."}];
+    function buildFAQ(){ let container=document.getElementById('faqContainer'); container.innerHTML=faqData.map((item,idx)=>`<div class="faq-item border rounded-lg bg-white"><button class="faq-question flex justify-between w-full p-4 text-left font-semibold text-[#8B4513]"><span>${item.q}</span><i class="fas fa-chevron-down transition"></i></button><div class="faq-answer px-4 pb-4 hidden">${item.a}</div></div>`).join(''); document.querySelectorAll('.faq-question').forEach(btn=>{ btn.addEventListener('click',()=>{ let ans=btn.parentElement.querySelector('.faq-answer'); let icon=btn.querySelector('i'); let open=!ans.classList.contains('hidden'); document.querySelectorAll('.faq-answer').forEach(a=>a.classList.add('hidden')); document.querySelectorAll('.faq-question i').forEach(i=>i.classList.remove('rotate-180')); if(!open){ ans.classList.remove('hidden'); icon.classList.add('rotate-180'); }else{ icon.classList.remove('rotate-180'); } }); }); }
+    // countdown (3 days)
+    let target=new Date(); target.setDate(target.getDate()+3); function updateCountdown(){ let diff=target-new Date(); if(diff<=0){ document.getElementById('countdownTimer').innerHTML="Offer expired"; return;} let d=Math.floor(diff/(1000*60*60*24)); let h=Math.floor((diff%(1000*60*60*24))/(1000*60*60)); let m=Math.floor((diff%(1000*60*60))/(1000*60)); let s=Math.floor((diff%(1000*60))/1000); document.getElementById('countdownTimer').innerHTML=`<span class="bg-white/20 px-4 py-2 rounded-lg">${d}d</span><span class="bg-white/20 px-4 py-2 rounded-lg">${h}h</span><span class="bg-white/20 px-4 py-2 rounded-lg">${m}m</span><span class="bg-white/20 px-4 py-2 rounded-lg">${s}s</span>`; } setInterval(updateCountdown,1000);
+    // Intersection Observer
+    let observer=new IntersectionObserver((entries)=>{ entries.forEach(e=>{if(e.isIntersecting)e.target.classList.add('revealed');})},{threshold:0.1}); document.querySelectorAll('.fade-up').forEach(el=>observer.observe(el));
+    // filter & UI events
+    document.querySelectorAll('.filter-pill').forEach(btn=>{ btn.addEventListener('click',()=>{ document.querySelectorAll('.filter-pill').forEach(b=>b.classList.remove('active')); btn.classList.add('active'); renderProducts(btn.dataset.cat); }); });
+    renderProducts('all'); buildFAQ(); updateCartUI();
+    document.getElementById('cartIcon').addEventListener('click',()=>{ document.getElementById('cartSidebar').classList.add('open'); document.getElementById('overlay').classList.remove('hidden'); });
+    document.getElementById('closeCart').addEventListener('click',()=>{ document.getElementById('cartSidebar').classList.remove('open'); document.getElementById('overlay').classList.add('hidden'); });
+    document.getElementById('overlay').addEventListener('click',()=>{ document.getElementById('cartSidebar').classList.remove('open'); document.getElementById('productModal').classList.add('hidden'); document.getElementById('orderModal').classList.add('hidden'); document.getElementById('overlay').classList.add('hidden'); });
+    document.getElementById('closeModalBtn')?.addEventListener('click',()=>{ document.getElementById('productModal').classList.add('hidden'); document.getElementById('overlay').classList.add('hidden'); });
+    document.getElementById('checkoutBtnSidebar').addEventListener('click',()=>{ document.getElementById('orderModal').classList.remove('hidden'); document.getElementById('overlay').classList.remove('hidden'); });
+    document.getElementById('closeOrderModal').addEventListener('click',()=>{ document.getElementById('orderModal').classList.add('hidden'); document.getElementById('overlay').classList.add('hidden'); });
+    document.getElementById('orderForm').addEventListener('submit',(e)=>{ e.preventDefault(); let firstName=document.getElementById('firstName').value, lastName=document.getElementById('lastName').value, addr=document.getElementById('address').value, whatsapp=document.getElementById('whatsappNum').value, notes=document.getElementById('notes').value; if(!firstName||!lastName||!addr||!whatsapp) return alert('Please fill required fields'); let itemsList=cart.map(i=>`${i.name} x${i.qty} = PKR ${i.price*i.qty}`).join('%0A'); let total=cart.reduce((s,i)=>s+(i.price*i.qty),0); let msg=`🪵 *TimberTails Order* %0A👤 *Customer:* ${firstName} ${lastName}%0A📍 *Address:* ${addr}%0A📞 *WhatsApp:* ${whatsapp}%0A📦 *Items:* %0A${itemsList}%0A💰 *Total:* PKR ${total}%0A💵 *Payment:* Cash on Delivery%0A📝 *Notes:* ${notes||'N/A'}`; window.open(`https://wa.me/923244246631?text=${msg}`,'_blank'); cart=[]; saveCart(); document.getElementById('orderModal').classList.add('hidden'); document.getElementById('overlay').classList.add('hidden'); document.getElementById('orderForm').reset(); showToast('Order placed! Redirecting to WhatsApp'); });
+    document.getElementById('whatsappOrderBtn').addEventListener('click',()=>{ if(cart.length===0) { alert('Cart empty'); return; } document.getElementById('orderModal').classList.remove('hidden'); document.getElementById('overlay').classList.remove('hidden'); });
+  </script>
+</body>
+</html>
